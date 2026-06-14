@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuraBand — stress detection that breathes back</title>
+<meta name="description" content="NeuraBand is a wrist-worn wearable that detects stress from physiological signals and answers with a calming haptic breathing cue within 3.2 seconds." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --abyss:#0A1A24;
+    --ink:#0E2330;
+    --ink-2:#12303f;
+    --teal:#16B8C6;
+    --teal-deep:#0E8C97;
+    --violet:#7C5CF0;
+    --violet-soft:#9b82f7;
+    --mist:#9fb4bd;
+    --pale:#EAF6F8;
+    --line:rgba(159,180,189,.16);
+    --display:"Space Grotesk",system-ui,sans-serif;
+    --body:"Inter",system-ui,sans-serif;
+    --mono:"Space Mono",ui-monospace,monospace;
+    --maxw:1080px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--abyss);
+    color:var(--mist);
+    font-family:var(--body);
+    font-size:17px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:var(--display);color:var(--pale);line-height:1.08;font-weight:600;letter-spacing:-.01em}
+  a{color:inherit}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  .mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}
+
+  /* ---------- top bar ---------- */
+  header.bar{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 28px;
+    background:linear-gradient(to bottom,rgba(10,26,36,.92),rgba(10,26,36,0));
+    backdrop-filter:blur(6px);
+  }
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:600;color:var(--pale);letter-spacing:.01em}
+  .brand .dot{width:13px;height:13px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,var(--teal),var(--teal-deep));
+    box-shadow:0 0 0 4px rgba(22,184,198,.14),0 0 18px rgba(22,184,198,.5)}
+  .bar nav{display:flex;gap:26px;align-items:center}
+  .bar nav a{font-size:.86rem;color:var(--mist);text-decoration:none;transition:color .2s}
+  .bar nav a:hover{color:var(--pale)}
+  .bar .appcta{
+    font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+    padding:9px 15px;border:1px solid var(--teal);border-radius:999px;color:var(--teal);
+    text-decoration:none;transition:.2s}
+  .bar .appcta:hover{background:var(--teal);color:var(--abyss)}
+  @media(max-width:720px){.bar nav a:not(.appcta){display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;width:100%}
+  @media(max-width:860px){.hero-grid{grid-template-columns:1fr;gap:8px}}
+  .eyebrow{color:var(--teal);margin-bottom:22px;display:inline-flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--teal)}
+  .hero h1{font-size:clamp(2.5rem,6.4vw,4.4rem);font-weight:700;margin-bottom:22px}
+  .hero h1 .swap{color:var(--teal)}
+  .hero h1 .swap-2{
+    background:linear-gradient(100deg,var(--violet-soft),var(--violet));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .hero p.lead{font-size:1.12rem;max-width:30em;margin-bottom:34px}
+  .hero .ctas{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .btn{font-family:var(--display);font-weight:500;font-size:.95rem;text-decoration:none;
+    padding:14px 24px;border-radius:12px;transition:.22s;display:inline-flex;align-items:center;gap:9px}
+  .btn-primary{background:var(--teal);color:var(--abyss);box-shadow:0 8px 30px -10px rgba(22,184,198,.7)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 36px -10px rgba(22,184,198,.8)}
+  .btn-ghost{border:1px solid var(--line);color:var(--pale)}
+  .btn-ghost:hover{border-color:var(--violet);color:var(--violet-soft)}
+
+  /* ---------- signature: breathing ring ---------- */
+  .ringstage{position:relative;display:flex;align-items:center;justify-content:center;min-height:420px}
+  .breath{position:relative;width:300px;height:300px;display:flex;align-items:center;justify-content:center}
+  .ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--teal);opacity:.0;
+    animation:breathe 13s ease-in-out infinite}
+  .ring.r2{border-color:var(--violet);animation-delay:.0s;inset:26px;opacity:0}
+  .ring.r3{border-color:var(--teal-deep);inset:52px}
+  .corepool{position:absolute;inset:78px;border-radius:50%;
+    background:radial-gradient(circle at 50% 40%,rgba(22,184,198,.22),rgba(124,92,240,.10) 60%,transparent 72%);
+    animation:breathe 13s ease-in-out infinite}
+  .readout{position:relative;z-index:2;text-align:center}
+  .readout .label{font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;color:var(--mist);text-transform:uppercase}
+  .readout .num{font-family:var(--display);font-size:3.2rem;font-weight:700;color:var(--pale);line-height:1}
+  .readout .cue{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;color:var(--teal);text-transform:uppercase;margin-top:8px;min-height:1em}
+  @keyframes breathe{
+    0%{transform:scale(.72);opacity:.25}      /* rest */
+    30%{transform:scale(1.02);opacity:.9}     /* inhale (≈4s) */
+    46%{transform:scale(1.02);opacity:.9}     /* hold  (≈2s) */
+    100%{transform:scale(.72);opacity:.25}    /* exhale(≈7s) */
+  }
+  /* faint signal trace under the ring */
+  .trace{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:280px;height:46px;opacity:.5}
+
+  /* ---------- generic section ---------- */
+  section{padding:104px 0;position:relative}
+  .sec-eyebrow{color:var(--teal);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .sec-eyebrow .idx{font-family:var(--mono);color:var(--violet-soft)}
+  h2.sec-title{font-size:clamp(1.8rem,3.8vw,2.7rem);margin-bottom:18px;max-width:18em}
+  .sec-intro{max-width:40em;margin-bottom:46px}
+
+  /* gap: passive vs active */
+  .gap{display:grid;grid-template-columns:1fr auto 1fr;gap:0;align-items:stretch;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  @media(max-width:760px){.gap{grid-template-columns:1fr}}
+  .gap .col{padding:34px 30px}
+  .gap .passive{background:linear-gradient(160deg,rgba(159,180,189,.05),transparent)}
+  .gap .active{background:linear-gradient(160deg,rgba(124,92,240,.12),rgba(22,184,198,.06))}
+  .gap .arrow{display:flex;align-items:center;justify-content:center;padding:0 14px;color:var(--teal);font-size:1.5rem}
+  @media(max-width:760px){.gap .arrow{padding:6px;transform:rotate(90deg)}}
+  .gap h3{font-size:1.18rem;margin-bottom:6px}
+  .gap .tag{font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:14px;display:block}
+  .gap .passive .tag{color:var(--mist)}
+  .gap .active .tag{color:var(--violet-soft)}
+
+  /* signals */
+  .signals{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media(max-width:760px){.signals{grid-template-columns:repeat(2,1fr)}}
+  .sig{border:1px solid var(--line);border-radius:14px;padding:22px 20px;background:var(--ink);
+    transition:.25s;position:relative;overflow:hidden}
+  .sig:hover{transform:translateY(-4px);border-color:rgba(22,184,198,.5)}
+  .sig .abbr{font-family:var(--mono);font-size:1.5rem;font-weight:700;color:var(--teal);letter-spacing:.04em}
+  .sig h3{font-size:1rem;margin:10px 0 8px}
+  .sig p{font-size:.9rem;line-height:1.55}
+  .sig .spark{position:absolute;right:-4px;bottom:-2px;opacity:.18;width:90px}
+
+  /* loop */
+  .loop{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative}
+  @media(max-width:760px){.loop{grid-template-columns:1fr 1fr}}
+  .node{border:1px solid var(--line);border-radius:14px;padding:22px 18px;background:var(--ink);text-align:center;position:relative;z-index:2}
+  .node .n{font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;color:var(--violet-soft);text-transform:uppercase}
+  .node h3{font-size:1.02rem;margin:10px 0 6px}
+  .node p{font-size:.82rem;line-height:1.5}
+  .loopback{display:flex;align-items:center;gap:12px;margin-top:22px;color:var(--violet-soft);
+    font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase}
+  .loopback .bar2{flex:1;height:1px;background:linear-gradient(90deg,var(--violet),transparent)}
+
+  /* calming sequence / haptic timeline */
+  .seq{border:1px solid var(--line);border-radius:18px;padding:34px 30px;background:linear-gradient(150deg,rgba(124,92,240,.08),rgba(22,184,198,.04))}
+  .phaserow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+  @media(max-width:680px){.phaserow{grid-template-columns:1fr}}
+  .phase h3{font-size:1.08rem;margin-bottom:4px}
+  .phase .ph-meta{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;color:var(--teal);text-transform:uppercase;margin-bottom:14px}
+  .pulses{display:flex;gap:7px;align-items:center;height:30px}
+  .pulses span{display:block;border-radius:3px;background:var(--violet-soft);opacity:.85}
+  .p-short span{width:8px;height:14px}
+  .p-pause{color:var(--mist);font-family:var(--mono);font-size:.7rem;letter-spacing:.1em}
+  .p-long span{width:8px;height:26px}
+
+  /* specs band */
+  .specs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:34px 0}
+  @media(max-width:760px){.specs{grid-template-columns:repeat(2,1fr);gap:28px}}
+  .spec .v{font-family:var(--display);font-size:2.3rem;font-weight:700;color:var(--pale);line-height:1}
+  .spec .v .u{font-size:1.1rem;color:var(--teal);font-weight:500}
+  .spec .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mist);margin-top:8px}
+
+  /* contact */
+  .contact{text-align:center;padding-bottom:40px}
+  .contact h2{margin:0 auto 14px}
+  .contact .mail{font-family:var(--display);font-size:clamp(1.3rem,4vw,2.2rem);font-weight:600;color:var(--teal);
+    text-decoration:none;border-bottom:1px solid transparent;transition:.2s}
+  .contact .mail:hover{border-bottom-color:var(--teal)}
+  .contact .links{display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--mist);font-size:.82rem}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center}
+  footer .disc{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;opacity:.7;max-width:42em}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){
+    .reveal{opacity:1;transform:none;transition:none}
+    .ring,.corepool{animation:none;opacity:.5;transform:scale(.9)}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><span class="dot"></span>NeuraBand</div>
+  <nav>
+    <a href="#gap">The gap</a>
+    <a href="#sensing">Sensing</a>
+    <a href="#loop">Feedback loop</a>
+    <a href="#contact">Contact</a>
+    <a class="appcta" href="app.html">Open the app ↗</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow mono">Wearable mechatronics · stress intervention</span>
+      <h1>It does not just <span class="swap">detect</span> stress.<br>It <span class="swap-2">breathes back</span>.</h1>
+      <p class="lead">NeuraBand is a wrist-worn band that reads your body's stress signals and answers with a calming haptic breathing cue &mdash; the moment the trend rises, in about 3.2&nbsp;seconds, without you opening a screen.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="app.html">Try the app prototype →</a>
+        <a class="btn btn-ghost" href="#loop">See how it works</a>
+      </div>
+    </div>
+    <div class="ringstage" aria-hidden="true">
+      <div class="breath">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="ring r3"></div>
+        <div class="corepool"></div>
+        <div class="readout">
+          <div class="label">stress index</div>
+          <div class="num" id="heroNum">72</div>
+          <div class="cue" id="heroCue">breathe in</div>
+        </div>
+      </div>
+      <svg class="trace" viewBox="0 0 280 46" fill="none">
+        <path d="M0 23 H70 l6 -15 l8 30 l7 -34 l9 38 l6 -19 H280" stroke="#16B8C6" stroke-width="1.4" opacity="0.8"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- GAP -->
+<section id="gap">
+  <div class="wrap">
+    <div class="sec-eyebrow mono"><span class="idx">01</span> The problem</div>
+    <h2 class="sec-title reveal">Most stress wearables stop at the number.</h2>
+    <p class="sec-intro reveal">A passive device can tell you that stress may be elevated, yet you are still the one who has to decide what to do about it &mdash; and that decision is hardest in the moment stress is rising. NeuraBand closes that gap.</p>
+    <div class="gap reveal">
+      <div class="col passive">
+        <span class="tag">Passive monitoring</span>
+        <h3>Shows the data, after the fact</h3>
+        <p>Heart-rate charts, a daily stress score, a notification. Useful, but it leaves the response entirely to you.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="col active">
+        <span class="tag">Active intervention</span>
+        <h3>Guides the response, in the moment</h3>
+        <p>The band detects the rising trend and starts a gentle vibration rhythm that paces your breathing &mdash; touch you can follow with your eyes closed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SENSING -->
+<section id="sensing">
+  <div class="wrap">
+    <div class="sec-eyebrow mono"><span class="idx">02</span> How it reads you</div>
+    <h2 class="sec-title reveal">Four signals, read together.</h2>
+    <p class="sec-intro reveal">No single reading is treated as stress on its own. NeuraBand combines four streams and checks whether motion explains a change before it acts, because stress detection from wearable signals is a trend, not a single instant.</p>
+    <div class="signals">
+      <div class="sig reveal"><div class="abbr">HR</div><h3>Heart rate</h3><p>The baseline rhythm of the autonomic nervous system.</p></div>
+      <div class="sig reveal"><div class="abbr">HRV</div><h3>Heart-rate variability</h3><p>Beat-to-beat variation that drops as arousal climbs.</p></div>
+      <div class="sig reveal"><div class="abbr">EDA</div><h3>Skin conductance</h3><p>Electrodermal activity that rises with emotional arousal.</p></div>
+      <div class="sig reveal"><div class="abbr">IMU</div><h3>Motion context</h3><p>Movement data that filters out exercise and arm motion.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- LOOP -->
+<section id="loop">
+  <div class="wrap">
+    <div class="sec-eyebrow mono"><span class="idx">03</span> The architecture</div>
+    <h2 class="sec-title reveal">A closed feedback loop on the wrist.</h2>
+    <p class="sec-intro reveal">Sensing feeds processing, processing makes a decision, and the decision returns an action to your body. The loop closes when the haptic cue changes how you breathe, which the sensors then read again.</p>
+    <div class="loop reveal">
+      <div class="node"><div class="n">Sense</div><h3>Physiological sensing</h3><p>HR · HRV · EDA · motion</p></div>
+      <div class="node"><div class="n">Process</div><h3>Signal processing</h3><p>Filtering &amp; feature extraction</p></div>
+      <div class="node"><div class="n">Decide</div><h3>Stress decision</h3><p>Threshold &amp; trend logic</p></div>
+      <div class="node"><div class="n">Act</div><h3>Haptic guidance</h3><p>Breathing rhythm by vibration</p></div>
+    </div>
+    <div class="loopback reveal"><span>feedback</span><div class="bar2"></div><span>the cue changes the breath the band re-reads</span></div>
+  </div>
+</section>
+
+<!-- CALMING SEQUENCE -->
+<section id="sequence">
+  <div class="wrap">
+    <div class="sec-eyebrow mono"><span class="idx">04</span> The calming cue</div>
+    <h2 class="sec-title reveal">You feel the breath before you think about it.</h2>
+    <p class="sec-intro reveal">The motor speaks in a simple grammar: short pulses to breathe in, a still pause to hold, long pulses to breathe out. The same rhythm the app shows on screen is the one the band taps onto your wrist.</p>
+    <div class="seq reveal">
+      <div class="phaserow">
+        <div class="phase">
+          <h3>Inhale</h3>
+          <div class="ph-meta">short pulses · 4s</div>
+          <div class="pulses p-short"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="phase">
+          <h3>Hold</h3>
+          <div class="ph-meta">still · 2s</div>
+          <div class="pulses"><span class="p-pause">— quiet —</span></div>
+        </div>
+        <div class="phase">
+          <h3>Exhale</h3>
+          <div class="ph-meta">long pulses · 6s</div>
+          <div class="pulses p-long"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPECS -->
+<section id="specs">
+  <div class="wrap">
+    <div class="sec-eyebrow mono"><span class="idx">05</span> Prototype results</div>
+    <h2 class="sec-title reveal">Measured against real-time targets.</h2>
+    <div class="specs reveal">
+      <div class="spec"><div class="v">3.2<span class="u"> s</span></div><div class="k">Detection latency<br>target &lt; 5 s</div></div>
+      <div class="spec"><div class="v">2<span class="u"> taps</span></div><div class="k">To start calming mode<br>target ≤ 3</div></div>
+      <div class="spec"><div class="v">4</div><div class="k">Physiological signals<br>fused per decision</div></div>
+      <div class="spec"><div class="v">0<span class="u"> screens</span></div><div class="k">Needed to follow<br>the haptic cue</div></div>
+    </div>
+    <p class="sec-intro reveal" style="margin-top:22px;font-size:.92rem;opacity:.85">These figures come from a simulated prototype workflow that demonstrates feasibility. NeuraBand is an engineering concept and digital prototype, not a certified medical device.</p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="sec-eyebrow mono" style="justify-content:center"><span class="idx">06</span> Get in touch</div>
+    <h2 class="sec-title reveal" style="max-width:none">Talk to the maker.</h2>
+    <p class="sec-intro reveal" style="margin:0 auto 28px">Questions, collaboration, or a closer look at the prototype &mdash; the project email reaches Lea directly.</p>
+    <a class="mail reveal" href="mailto:lea.chami@bahcesehir.edu.tr">lea.chami@bahcesehir.edu.tr</a>
+    <div class="links reveal">
+      <a class="btn btn-primary" href="mailto:lea.chami@bahcesehir.edu.tr">Email Lea →</a>
+      <a class="btn btn-ghost" href="app.html">Open the app prototype</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span>NeuraBand</div>
+    <div class="disc">A wearable mechatronics project by Lea Chami · MCH4952 Special Topics in Applied Mechatronics, Bahçeşehir University · June 2026.</div>
+  </div>
+</footer>
+
+<script>
+  // scroll reveal
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // hero breathing cue text synced to the 13s ring cycle (inhale ~4s, hold ~2s, exhale ~7s)
+  const cue = document.getElementById('heroCue');
+  if(cue && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const phases = [['breathe in',4000],['hold',2000],['breathe out',7000]];
+    let i = 0;
+    function step(){
+      cue.textContent = phases[i][0];
+      const wait = phases[i][1];
+      i = (i+1) % phases.length;
+      setTimeout(step, wait);
+    }
+    step();
+  } else if(cue){ cue.textContent='breathe'; }
+</script>
+</body>
+</html>

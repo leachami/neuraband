@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>NeuraBand — app prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --abyss:#0A1A24;
+    --screen:#0B1E28;
+    --screen-2:#0E2632;
+    --teal:#16B8C6;
+    --teal-deep:#0E8C97;
+    --violet:#7C5CF0;
+    --violet-soft:#9b82f7;
+    --mist:#9fb4bd;
+    --pale:#EAF6F8;
+    --line:rgba(159,180,189,.14);
+    --display:"Space Grotesk",system-ui,sans-serif;
+    --body:"Inter",system-ui,sans-serif;
+    --mono:"Space Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;
+    font-family:var(--body);color:var(--mist);
+    background:
+      radial-gradient(900px 600px at 15% -5%,rgba(22,184,198,.10),transparent 60%),
+      radial-gradient(800px 700px at 100% 110%,rgba(124,92,240,.12),transparent 55%),
+      var(--abyss);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:22px;padding:34px 16px;-webkit-font-smoothing:antialiased;
+  }
+  .pagehead{text-align:center;max-width:30em}
+  .pagehead .brand{font-family:var(--display);font-weight:600;color:var(--pale);font-size:1.15rem;
+    display:inline-flex;align-items:center;gap:9px;margin-bottom:6px}
+  .pagehead .brand .dot{width:11px;height:11px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,var(--teal),var(--teal-deep));
+    box-shadow:0 0 0 4px rgba(22,184,198,.14),0 0 16px rgba(22,184,198,.5)}
+  .pagehead p{font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mist)}
+  .pagehead a{color:var(--teal);text-decoration:none}
+
+  /* phone */
+  .phone{
+    width:340px;height:710px;border-radius:46px;
+    background:linear-gradient(160deg,#1b2c36,#0a161d);
+    padding:13px;position:relative;
+    box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(159,180,189,.08),inset 0 0 0 2px rgba(255,255,255,.03);
+  }
+  @media(max-width:420px){.phone{width:min(94vw,340px);height:min(168vw,710px)}}
+  .notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:118px;height:26px;
+    background:#070f14;border-radius:0 0 16px 16px;z-index:30}
+  .screen{
+    position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;
+    background:var(--screen);display:flex;flex-direction:column;
+  }
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:16px 24px 6px;
+    font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--mist);z-index:20}
+
+  /* view system */
+  .views{position:relative;flex:1;overflow:hidden}
+  .view{position:absolute;inset:0;padding:14px 24px 0;display:flex;flex-direction:column;
+    opacity:0;visibility:hidden;transform:translateX(12px);transition:opacity .35s ease,transform .35s ease,visibility .35s}
+  .view.active{opacity:1;visibility:visible;transform:none}
+  .view h1{font-family:var(--display);font-weight:600;color:var(--pale);font-size:1.18rem;margin:4px 0 2px;letter-spacing:.01em}
+  .view .sub{font-size:.78rem;color:var(--mist)}
+
+  /* HOME */
+  .gauge{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .gauge-ring{position:relative;width:196px;height:196px;display:flex;align-items:center;justify-content:center}
+  .gauge-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .gauge-ring .gnum{font-family:var(--display);font-size:3.6rem;font-weight:700;color:var(--pale);line-height:1}
+  .gauge-ring .glab{font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mist);margin-top:2px}
+  .state-pill{display:inline-flex;align-items:center;gap:8px;margin-top:6px;
+    padding:7px 14px;border:1px solid rgba(124,92,240,.4);border-radius:999px;
+    background:rgba(124,92,240,.1);font-size:.74rem;color:var(--violet-soft)}
+  .state-pill .led{width:7px;height:7px;border-radius:50%;background:var(--violet-soft);box-shadow:0 0 8px var(--violet-soft);animation:pulseled 1.8s ease-in-out infinite}
+  @keyframes pulseled{0%,100%{opacity:.4}50%{opacity:1}}
+  .cta{margin:0 0 14px;width:100%}
+  .btn-cal{width:100%;border:none;cursor:pointer;font-family:var(--display);font-weight:600;font-size:1rem;
+    color:var(--abyss);background:linear-gradient(100deg,var(--teal),var(--teal-deep));
+    padding:17px;border-radius:16px;box-shadow:0 12px 30px -10px rgba(22,184,198,.7);transition:.2s}
+  .btn-cal:active{transform:scale(.98)}
+  .mini{display:flex;gap:10px;margin-bottom:12px}
+  .mini .card{flex:1;background:var(--screen-2);border:1px solid var(--line);border-radius:13px;padding:12px 13px}
+  .mini .k{font-family:var(--mono);font-size:.54rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+  .mini .vrow{display:flex;align-items:baseline;gap:5px;margin-top:5px}
+  .mini .v{font-family:var(--display);font-weight:600;color:var(--pale);font-size:1.15rem}
+  .mini .trend{font-size:.62rem;color:var(--teal)}
+  .mini .trend.down{color:var(--violet-soft)}
+
+  /* BREATHING */
+  .breathwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;position:relative}
+  .bring{position:relative;width:230px;height:230px;display:flex;align-items:center;justify-content:center}
+  .bcirc{position:absolute;border-radius:50%;border:1.5px solid var(--violet);left:50%;top:50%}
+  .bcirc.c1{width:230px;height:230px;margin:-115px 0 0 -115px;border-color:rgba(124,92,240,.5)}
+  .bcirc.c2{width:166px;height:166px;margin:-83px 0 0 -83px;border-color:rgba(124,92,240,.8)}
+  .bcirc.c3{width:104px;height:104px;margin:-52px 0 0 -52px;
+    background:radial-gradient(circle at 50% 45%,rgba(124,92,240,.30),rgba(22,184,198,.10));border-color:transparent}
+  .bcore{position:relative;z-index:3;text-align:center}
+  .bcore .word{font-family:var(--display);font-size:1.45rem;font-weight:600;color:var(--pale)}
+  .bcore .count{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;color:var(--violet-soft);margin-top:4px}
+  /* the animated breathing scale is driven by a JS class on .bring */
+  .bring.run .bcirc{transition:transform var(--phase,4s) ease-in-out}
+  .bring.inhale .bcirc{transform:scale(1.18)}
+  .bring.hold .bcirc{transform:scale(1.18)}
+  .bring.exhale .bcirc{transform:scale(.72)}
+  .bring.rest .bcirc{transform:scale(.72)}
+  .breath-meta{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mist);text-align:center;margin-bottom:6px}
+  .seqdots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+  .seqdots b{width:24px;height:4px;border-radius:2px;background:var(--line);transition:.3s}
+  .seqdots b.on{background:var(--violet-soft)}
+  .breath-actions{display:flex;gap:10px;margin-bottom:14px}
+  .ghost{flex:1;border:1px solid var(--line);background:transparent;color:var(--pale);
+    font-family:var(--display);font-weight:500;font-size:.9rem;padding:13px;border-radius:13px;cursor:pointer;transition:.2s}
+  .ghost:active{transform:scale(.98)}
+  .ghost.primary{border-color:var(--violet);color:var(--violet-soft)}
+
+  /* CONTACT */
+  .contactwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+  .avatar{width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--abyss);
+    background:linear-gradient(150deg,var(--teal),var(--violet));box-shadow:0 0 0 5px rgba(22,184,198,.12)}
+  .btn-contact{width:100%;border:none;cursor:pointer;font-family:var(--display);font-weight:600;font-size:1rem;
+    color:var(--abyss);background:linear-gradient(100deg,var(--teal),var(--teal-deep));
+    padding:16px;border-radius:16px;text-decoration:none;display:block;transition:.2s}
+  .btn-contact:active{transform:scale(.98)}
+  .infoblock{width:100%;background:var(--screen-2);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left}
+  .infoblock .row+.row{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .infoblock .k{font-family:var(--mono);font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mist)}
+  .infoblock .v{color:var(--pale);font-size:.92rem;margin-top:4px;word-break:break-all}
+  .infoblock a.v{color:var(--teal);text-decoration:none}
+
+  /* tab bar */
+  .tabbar{display:flex;border-top:1px solid var(--line);background:rgba(7,15,20,.6);backdrop-filter:blur(8px)}
+  .tab{flex:1;border:none;background:none;cursor:pointer;padding:12px 0 18px;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--mist);transition:.2s}
+  .tab .ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .tab span{font-family:var(--mono);font-size:.54rem;letter-spacing:.1em;text-transform:uppercase}
+  .tab.active{color:var(--teal)}
+
+  .hint{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mist);opacity:.7;text-align:center}
+  @media(prefers-reduced-motion:reduce){
+    .bring.run .bcirc{transition:none}
+    .state-pill .led{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="pagehead">
+  <div class="brand"><span class="dot"></span>NeuraBand</div>
+  <p>App prototype · <a href="index.html">← back to site</a></p>
+</div>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div class="screen">
+    <div class="statusbar"><span id="clock">9:41</span><span>NeuraBand ●  ▢  ▮▮▮</span></div>
+
+    <div class="views">
+
+      <!-- ============ HOME ============ -->
+      <section class="view active" id="view-home">
+        <h1>Good afternoon, Lea</h1>
+        <div class="sub">Live reading from your band</div>
+        <div class="gauge">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 196 196">
+              <circle cx="98" cy="98" r="88" stroke="rgba(159,180,189,.14)" stroke-width="10" fill="none"/>
+              <circle cx="98" cy="98" r="88" stroke="url(#g)" stroke-width="10" fill="none"
+                stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="155"/>
+              <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#16B8C6"/><stop offset="1" stop-color="#7C5CF0"/>
+              </linearGradient></defs>
+            </svg>
+            <div>
+              <div class="gnum">72</div>
+              <div class="glab">stress index</div>
+            </div>
+          </div>
+          <div class="state-pill"><span class="led"></span>HRV low · EDA elevated</div>
+        </div>
+        <div class="mini">
+          <div class="card"><div class="k">Heart rate</div><div class="vrow"><span class="v">88</span><span class="trend">↑ bpm</span></div></div>
+          <div class="card"><div class="k">HRV</div><div class="vrow"><span class="v">34</span><span class="trend down">↓ ms</span></div></div>
+          <div class="card"><div class="k">EDA</div><div class="vrow"><span class="v">High</span></div></div>
+        </div>
+        <div class="cta">
+          <button class="btn-cal" id="startCalm">Start calming mode</button>
+        </div>
+      </section>
+
+      <!-- ============ BREATHING ============ -->
+      <section class="view" id="view-breathe">
+        <h1>Guided breathing</h1>
+        <div class="sub">Follow the band &mdash; eyes open or closed</div>
+        <div class="breathwrap">
+          <div class="bring rest" id="bring">
+            <div class="bcirc c1"></div>
+            <div class="bcirc c2"></div>
+            <div class="bcirc c3"></div>
+            <div class="bcore">
+              <div class="word" id="bword">Breathe in</div>
+              <div class="count" id="bcount">tap start</div>
+            </div>
+          </div>
+        </div>
+        <div class="seqdots"><b id="d0"></b><b id="d1"></b><b id="d2"></b></div>
+        <div class="breath-meta">vibration: inhale · hold · exhale</div>
+        <div class="breath-actions">
+          <button class="ghost primary" id="toggleBreath">Start</button>
+          <button class="ghost" id="endBreath">Done</button>
+        </div>
+      </section>
+
+      <!-- ============ CONTACT ============ -->
+      <section class="view" id="view-contact">
+        <h1>Contact</h1>
+        <div class="sub">The maker behind NeuraBand</div>
+        <div class="contactwrap">
+          <div class="avatar">LC</div>
+          <div style="font-family:var(--display);color:var(--pale);font-size:1.1rem;font-weight:600">Lea Chami</div>
+          <a class="btn-contact" href="mailto:lea.chami@bahcesehir.edu.tr">Contact me</a>
+          <div class="infoblock">
+            <div class="row"><div class="k">Email</div><a class="v" href="mailto:lea.chami@bahcesehir.edu.tr">lea.chami@bahcesehir.edu.tr</a></div>
+            <div class="row"><div class="k">Project website</div><a class="v" href="https://leachami.github.io/neuraband/">leachami.github.io/neuraband</a></div>
+            <div class="row"><div class="k">Course</div><div class="v">MCH4952 · Applied Mechatronics</div></div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /views -->
+
+    <!-- tab bar -->
+    <nav class="tabbar">
+      <button class="tab active" data-view="home">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="tab" data-view="breathe">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/></svg>
+        <span>Breathe</span>
+      </button>
+      <button class="tab" data-view="contact">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 7l8 6 8-6"/></svg>
+        <span>Contact</span>
+      </button>
+    </nav>
+
+  </div>
+</div>
+
+<div class="hint">Interactive prototype — tap “Start calming mode”, then “Start”. No data leaves this page.</div>
+
+<script>
+  // ---- view switching ----
+  const views = {
+    home: document.getElementById('view-home'),
+    breathe: document.getElementById('view-breathe'),
+    contact: document.getElementById('view-contact'),
+  };
+  const tabs = document.querySelectorAll('.tab');
+  function show(name){
+    Object.entries(views).forEach(([k,el])=>el.classList.toggle('active', k===name));
+    tabs.forEach(t=>t.classList.toggle('active', t.dataset.view===name));
+    if(name!=='breathe') stopBreath();
+  }
+  tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.view)));
+  document.getElementById('startCalm').addEventListener('click',()=>{ show('breathe'); startBreath(); });
+
+  // ---- breathing engine ----
+  const bring  = document.getElementById('bring');
+  const bword  = document.getElementById('bword');
+  const bcount = document.getElementById('bcount');
+  const dots   = [document.getElementById('d0'),document.getElementById('d1'),document.getElementById('d2')];
+  const toggleBtn = document.getElementById('toggleBreath');
+
+  const PHASES = [
+    {key:'inhale', word:'Breathe in', secs:4, dot:0},
+    {key:'hold',   word:'Hold',       secs:2, dot:1},
+    {key:'exhale', word:'Breathe out',secs:6, dot:2},
+  ];
+  let running=false, pIdx=0, remain=0, tick=null;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function applyPhase(){
+    const ph = PHASES[pIdx];
+    bring.classList.remove('inhale','hold','exhale','rest');
+    bring.classList.add('run', ph.key);
+    bring.style.setProperty('--phase', ph.secs+'s');
+    bword.textContent = ph.word;
+    remain = ph.secs;
+    bcount.textContent = remain;
+    dots.forEach((d,i)=>d.classList.toggle('on', i===ph.dot));
+  }
+  function startBreath(){
+    if(running) return;
+    running=true; pIdx=0; toggleBtn.textContent='Pause';
+    applyPhase();
+    tick = setInterval(()=>{
+      remain--;
+      if(remain<=0){ pIdx=(pIdx+1)%PHASES.length; applyPhase(); }
+      else { bcount.textContent = remain; }
+    },1000);
+  }
+  function pauseBreath(){
+    running=false; toggleBtn.textContent='Resume';
+    clearInterval(tick); tick=null;
+  }
+  function stopBreath(){
+    running=false; toggleBtn.textContent='Start';
+    clearInterval(tick); tick=null;
+    bring.classList.remove('inhale','hold','exhale','run'); bring.classList.add('rest');
+    bword.textContent='Breathe in'; bcount.textContent='tap start';
+    dots.forEach(d=>d.classList.remove('on'));
+  }
+  toggleBtn.addEventListener('click',()=>{
+    if(running) pauseBreath();
+    else if(tick===null && bword.textContent==='Breathe in' && bcount.textContent==='tap start') startBreath();
+    else { // resume mid-cycle
+      running=true; toggleBtn.textContent='Pause';
+      tick=setInterval(()=>{ remain--; if(remain<=0){pIdx=(pIdx+1)%PHASES.length;applyPhase();} else {bcount.textContent=remain;} },1000);
+    }
+  });
+  document.getElementById('endBreath').addEventListener('click',()=>{ stopBreath(); show('home'); });
+
+  // ---- live clock ----
+  function clk(){
+    const d=new Date();
+    document.getElementById('clock').textContent =
+      d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');
+  }
+  clk(); setInterval(clk,10000);
+</script>
+</body>
+</html>
